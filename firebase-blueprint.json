@@ -1,0 +1,101 @@
+{
+  "entities": {
+    "TouristPlace": {
+      "title": "TouristPlace",
+      "description": "A scheduled tourist destination entry for the Asia trip (Thailand & China) with location, category, optimal visit time, and visit status.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the user who owns this place entry.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "country": {
+          "type": "string",
+          "description": "Destination country for the Asia trip.",
+          "maxLength": 20,
+          "enum": [
+            "تايلند",
+            "الصين"
+          ]
+        },
+        "placeName": {
+          "type": "string",
+          "description": "Name of the tourist destination.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "location": {
+          "type": "string",
+          "description": "Geographic location, city, or district of the place.",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "placeType": {
+          "type": "string",
+          "description": "Category of the tourist place.",
+          "maxLength": 40,
+          "enum": [
+            "تاريخي وأثري",
+            "طبيعة وحدائق",
+            "ثقافي ومتاحف",
+            "ترفيهي",
+            "مطاعم ومقاهي",
+            "تسوق",
+            "شواطئ وبحر"
+          ]
+        },
+        "bestTime": {
+          "type": "string",
+          "description": "Optimal time of day to visit this place.",
+          "maxLength": 40,
+          "enum": [
+            "الصباح الباكر",
+            "فترة الظهيرة",
+            "قبل الغروب",
+            "المساء والليل",
+            "طوال اليوم"
+          ]
+        },
+        "visited": {
+          "type": "boolean",
+          "description": "Whether the user has already visited this place."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional brief notes about tickets, parking, or tips.",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the record was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "country",
+        "placeName",
+        "location",
+        "placeType",
+        "bestTime",
+        "visited",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/tourist_places/{placeId}": {
+      "schema": { "$ref": "#/entities/TouristPlace" },
+      "description": "User-owned Asia trip (Thailand & China) tourist places schedule records."
+    }
+  }
+}

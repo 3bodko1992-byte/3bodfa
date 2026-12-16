@@ -1,0 +1,6 @@
+{
+  "name": "مسار السياحي — جدول الأماكن والميزانية",
+  "description": "صفحة ويب تفاعلية لتنظيم جدول الأماكن السياحية، تحديد نوع المكان وأفضل وقت للزيارة، وتصفية النتائج وحساب إجمالي الميزانية المدفوعة.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

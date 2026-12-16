@@ -1,0 +1,129 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidCountry(val) {
+      return val is string && val.size() >= 1 && val.size() <= 20 && val in [
+        'تايلند',
+        'الصين'
+      ];
+    }
+
+    function isValidPlaceType(val) {
+      return val is string && val.size() >= 1 && val.size() <= 40 && val in [
+        'تاريخي وأثري',
+        'طبيعة وحدائق',
+        'ثقافي ومتاحف',
+        'ترفيهي',
+        'مطاعم ومقاهي',
+        'تسوق',
+        'شواطئ وبحر'
+      ];
+    }
+
+    function isValidBestTime(val) {
+      return val is string && val.size() >= 1 && val.size() <= 40 && val in [
+        'الصباح الباكر',
+        'فترة الظهيرة',
+        'قبل الغروب',
+        'المساء والليل',
+        'طوال اليوم'
+      ];
+    }
+
+    function isValidTouristPlace(data) {
+      return data.keys().hasAll([
+        'ownerId',
+        'country',
+        'placeName',
+        'location',
+        'placeType',
+        'bestTime',
+        'visited',
+        'notes',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId',
+        'country',
+        'placeName',
+        'location',
+        'placeType',
+        'bestTime',
+        'visited',
+        'notes',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.ownerId) &&
+      data.ownerId == request.auth.uid &&
+      isValidCountry(data.country) &&
+      data.placeName is string && data.placeName.size() >= 1 && data.placeName.size() <= 120 &&
+      data.location is string && data.location.size() >= 1 && data.location.size() <= 150 &&
+      isValidPlaceType(data.placeType) &&
+      isValidBestTime(data.bestTime) &&
+      data.visited is bool &&
+      data.notes is string && data.notes.size() <= 300 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    match /tourist_places/{placeId} {
+      allow get: if isVerified() && isValidId(placeId) && existing().ownerId == request.auth.uid;
+      allow list: if isVerified() && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerified() &&
+        isValidId(placeId) &&
+        isValidTouristPlace(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerified() &&
+        isValidId(placeId) &&
+        existing().ownerId == request.auth.uid &&
+        isValidTouristPlace(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['visited', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'country',
+            'placeName',
+            'location',
+            'placeType',
+            'bestTime',
+            'visited',
+            'notes',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerified() && isValidId(placeId) && existing().ownerId == request.auth.uid;
+    }
+  }
+}
